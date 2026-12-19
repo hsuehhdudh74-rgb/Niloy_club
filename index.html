@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Niloy Memorial Sporting Club</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#eef2fa;color:#1a1a2e}
+header{background:#0a2a6b;color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:bold}
+.brand img{height:64px}
+nav a{color:#fff;margin:0 8px;text-decoration:none}
+button{cursor:pointer;padding:6px 12px;border:0;border-radius:6px}
+.hero{background:#0a2a6b;color:#fff;text-align:center;padding:10px 0 22px}
+.hero h1{margin:6px 12px 14px}
+.marquee{overflow:hidden;width:100%}
+.track{display:flex;gap:12px;width:max-content;animation:slide 40s linear infinite}
+.track:hover{animation-play-state:paused}
+.track img{height:220px;border-radius:10px}
+.grounds .track{animation-duration:30s}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+section{padding:28px 20px;max-width:1000px;margin:auto}
+h2{color:#0a2a6b}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.card{background:#fff;border-radius:10px;padding:12px;box-shadow:0 1px 4px #0002;text-align:center}
+.card img{width:90px;height:90px;border-radius:50%;object-fit:cover}
+.tabs button{margin:0 6px 12px 0;background:#d5dff5}
+.tabs button.on{background:#0a2a6b;color:#fff}
+li{margin:6px 0}
+footer{background:#0a2a6b;color:#fff;text-align:center;padding:16px}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><img id="logo" alt=""><span data-bn="নিলয় মেমোরিয়াল স্পোর্টিং ক্লাব" data-en="Niloy Memorial Sporting Club"></span></div>
+<nav>
+<a href="#grounds" data-bn="মাঠ" data-en="Grounds"></a>
+<a href="#players" data-bn="খেলোয়াড়" data-en="Players"></a>
+<a href="#matches" data-bn="ম্যাচ" data-en="Matches"></a>
+<a href="#about" data-bn="আমাদের কথা" data-en="About"></a>
+<button onclick="toggleLang()">বাংলা / English</button>
+</nav>
+</header>
+
+<div class="hero">
+<h1 data-bn="নিলয় মেমোরিয়াল স্পোর্টিং ক্লাব" data-en="Niloy Memorial Sporting Club"></h1>
+<div class="marquee"><div class="track" id="pastTrack"></div></div>
+</div>
+
+<section id="grounds" class="grounds">
+<h2 data-bn="আমাদের মাঠ" data-en="Our Grounds"></h2>
+<div class="marquee"><div class="track" id="groundTrack"></div></div>
+</section>
+
+<section id="players">
+<h2 data-bn="খেলোয়াড়" data-en="Players"></h2>
+<div class="tabs">
+<button class="on" onclick="showPlayers('current',this)" data-bn="বর্তমান" data-en="Current"></button>
+<button onclick="showPlayers('ex',this)" data-bn="সাবেক" data-en="Ex"></button>
+<button onclick="showPlayers('future',this)" data-bn="ভবিষ্যৎ" data-en="Future"></button>
+</div>
+<div class="cards" id="playerList"></div>
+</section>
+
+<section id="matches">
+<h2 data-bn="ম্যাচ" data-en="Matches"></h2>
+<h3 data-bn="আসছে" data-en="Upcoming"></h3><ul id="upcoming"></ul>
+<h3 data-bn="চলমান" data-en="Ongoing"></h3><ul id="ongoing"></ul>
+<h3 data-bn="আগের ম্যাচ" data-en="Past"></h3><ul id="past"></ul>
+</section>
+
+<section id="about">
+<h2 data-bn="আমাদের কথা" data-en="About Us"></h2>
+<p data-bn="দক্ষিণ নেয়াজপুর, দাগনভূঞা, ফেনী। প্রতিষ্ঠা ২০১৬। এখানে ক্লাবের ইতিহাস লিখুন।" data-en="South Neazpur, Daganbhuiyan, Feni. Established 2016. Write the club history here."></p>
+<p><a href="https://facebook.com/">Facebook</a> | <a href="https://instagram.com/">Instagram</a> <!-- CHANGE links --></p>
+</section>
+
+<footer>© Niloy Memorial Sporting Club</footer>
+
+<script>
+let lang='bn';
+function applyLang(){document.querySelectorAll('[data-bn]').forEach(e=>e.textContent=e.dataset[lang]);document.documentElement.lang=lang}
+function toggleLang(){lang=lang==='bn'?'en':'bn';applyLang()}
+
+// Finds the photos by itself from this GitHub repository.
+// FB_IMG... files = past photos, IMG_2026... files = grounds, any other picture = logo.
+function fillTrack(id,pics){
+const html=pics.map(p=>`<img src="${encodeURI(p)}" alt="">`).join('');
+document.getElementById(id).innerHTML=html+html;
+}
+async function loadPhotos(){
+try{
+const user=location.hostname.split('.')[0];
+const repo=location.pathname.split('/')[1];
+const res=await fetch(`https://api.github.com/repos/${user}/${repo}/contents/`);
+const files=(await res.json()).map(f=>f.name).filter(n=>/\.(jpe?g|png|webp)$/i.test(n));
+const past=files.filter(n=>/^FB_IMG/i.test(n));
+const grounds=files.filter(n=>/^IMG[_-]?2026/i.test(n));
+const others=files.filter(n=>!past.includes(n)&&!grounds.includes(n));
+fillTrack('pastTrack',past);
+fillTrack('groundTrack',grounds);
+if(others.length){document.getElementById('logo').src=encodeURI(others[0])}
+}catch(e){console.log(e)}
+}
+loadPhotos();
+
+// CHANGE: add your real players. Only public info goes here.
+const players=[
+{name:'Player One',group:'current',photo:'',fb:'https://facebook.com/',ig:'https://instagram.com/'},
+{name:'Player Two',group:'ex',photo:'',fb:'https://facebook.com/',ig:''},
+{name:'Player Three',group:'future',photo:'',fb:'',ig:''}
+];
+function showPlayers(g,btn){
+if(btn){document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('on'));btn.classList.add('on')}
+document.getElementById('playerList').innerHTML=players.filter(p=>p.group===g).map(p=>
+`<div class="card">${p.photo?`<img src="${p.photo}" alt="">`:''}<h4>${p.name}</h4>${p.fb?`<a href="${p.fb}">Facebook</a> `:''}${p.ig?`<a href="${p.ig}">Instagram</a>`:''}</div>`).join('')}
+
+// CHANGE: your real matches.
+const matches={
+upcoming:['Niloy vs Team A - 25 Dec 2026'],
+ongoing:[],
+past:['Niloy 2 - 1 Team B - 16 Dec 2026']
+};
+for(const k in matches){document.getElementById(k).innerHTML=matches[k].map(m=>`<li>${m}</li>`).join('')||'<li>-</li>'}
+
+applyLang();showPlayers('current');
+</script>
+</body>
+</html>
