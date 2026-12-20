@@ -92,8 +92,9 @@ async function loadPhotos(){
 try{
 const user=location.hostname.split('.')[0];
 const repo=location.pathname.split('/')[1];
-const res=await fetch(`https://api.github.com/repos/${user}/${repo}/contents/`);
-const files=(await res.json()).map(f=>f.name).filter(n=>/\.(jpe?g|png|webp)$/i.test(n));
+let names=[];try{const res=await fetch(`https://api.github.com/repos/${user}/${repo}/contents/`);const j=await res.json();names=j.map(f=>f.name)}catch(e){}
+if(!names.length){const r2=await fetch(`https://data.jsdelivr.com/v1/packages/gh/${user}/${repo}@main?structure=flat`);const j2=await r2.json();names=j2.files.map(f=>f.name.replace(/^\//,''))}
+const files=names.filter(n=>/\.(jpe?g|png|webp)$/i.test(n));
 const logoName='FB_IMG_1797392487517.jpg';const past=files.filter(n=>/^FB_IMG/i.test(n)&&n!==logoName);
 const grounds=files.filter(n=>/^IMG[_-]?2026/i.test(n));
 const others=files.filter(n=>!past.includes(n)&&!grounds.includes(n));
@@ -102,7 +103,7 @@ fillTrack('groundTrack',grounds);
 document.getElementById('logo').src=encodeURI(logoName);
 }catch(e){console.log(e)}
 }
-loadPhotos();
+document.getElementById('logo').src='FB_IMG_1797392487517.jpg';loadPhotos();
 
 // CHANGE: add your real players. Only public info goes here.
 const players=[
