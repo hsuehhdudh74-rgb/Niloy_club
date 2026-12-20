@@ -94,12 +94,12 @@ const user=location.hostname.split('.')[0];
 const repo=location.pathname.split('/')[1];
 const res=await fetch(`https://api.github.com/repos/${user}/${repo}/contents/`);
 const files=(await res.json()).map(f=>f.name).filter(n=>/\.(jpe?g|png|webp)$/i.test(n));
-const past=files.filter(n=>/^FB_IMG/i.test(n));
+const logoName='FB_IMG_1797392487517.jpg';const past=files.filter(n=>/^FB_IMG/i.test(n)&&n!==logoName);
 const grounds=files.filter(n=>/^IMG[_-]?2026/i.test(n));
 const others=files.filter(n=>!past.includes(n)&&!grounds.includes(n));
 fillTrack('pastTrack',past);
 fillTrack('groundTrack',grounds);
-if(others.length){document.getElementById('logo').src=encodeURI(others[0])}
+document.getElementById('logo').src=encodeURI(logoName);
 }catch(e){console.log(e)}
 }
 loadPhotos();
