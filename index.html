@@ -134,9 +134,9 @@ document.getElementById('playerList').innerHTML=players.filter(p=>p.group===g).m
 
 // CHANGE: your real matches.
 const matches={
-upcoming:['Niloy vs Team A - 25 Dec 2026'],
+upcoming:[],
 ongoing:[],
-past:['Niloy 2 - 1 Team B - 16 Dec 2026']
+past:['NMSC SINIOR 3-3 NMSC JUNIOR - 16 Dec 2026']
 };
 for(const k in matches){document.getElementById(k).innerHTML=matches[k].map(m=>`<li>${m}</li>`).join('')||'<li>-</li>'}
 
