@@ -40,6 +40,8 @@ h2{color:#0a2a6b}
 .tabs button.on{background:#0a2a6b;color:#fff}
 .lock{background:#eef2fa;border-radius:8px;padding:8px}
 #adminBox{display:none;background:#fff3cd;border-radius:10px;padding:12px;margin:14px 20px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.gal img{width:100%;border-radius:8px}
 li{margin:6px 0}
 footer{background:#0a2a6b;color:#fff;text-align:center;padding:16px}
 </style>
@@ -107,6 +109,14 @@ footer{background:#0a2a6b;color:#fff;text-align:center;padding:16px}
 </section>
 </div>
 
+<div class='view' id='v-gallery' style='display:none'>
+<section>
+<button onclick='goHome()' data-bn='← হোম' data-en='← Home'></button>
+<h2 id='galTitle'></h2>
+<div class='gal' id='galGrid'></div>
+</section>
+</div>
+
 <footer>© Niloy Memorial Sporting Club</footer>
 
 <script>
@@ -158,7 +168,7 @@ if(curPlayer!==null)renderProfile(curPlayer);
 function toggleLang(){lang=lang==='bn'?'en':'bn';applyLang()}
 
 function go(v,i){
-['home','players','player'].forEach(x=>document.getElementById('v-'+x).style.display=x===v?'block':'none');
+['home','players','player','gallery'].forEach(x=>document.getElementById('v-'+x).style.display=x===v?'block':'none');
 if(v==='player'){curPlayer=i;renderProfile(i)}
 window.scrollTo(0,0);
 }
@@ -200,8 +210,15 @@ if(pw===ADMIN_PASSWORD){admin=true;applyLang()}else{alert(L('ভুল পাস
 
 // Finds the photos by itself from this GitHub repository.
 // FB_IMG... files = past photos, IMG_2026... files = grounds.
+const galleries={};
+function openGallery(id){
+document.getElementById('galTitle').textContent=id==='pastTrack'?L('আমরা','Us'):L('আমাদের মাঠ','Our Grounds');
+document.getElementById('galGrid').innerHTML=(galleries[id]||[]).map(p=>`<img src='${encodeURI(p)}' alt=''>`).join('');
+go('gallery');
+}
 function fillTrack(id,pics){
-const html=pics.map(p=>`<img src='${encodeURI(p)}' alt=''>`).join('');
+galleries[id]=pics;
+const html=pics.map(p=>`<img src='${encodeURI(p)}' alt='' style='cursor:pointer' onclick='openGallery(&quot;${id}&quot;)'>`).join('');
 document.getElementById(id).innerHTML=html+html;
 }
 async function loadPhotos(){
@@ -213,8 +230,8 @@ try{const res=await fetch(`https://api.github.com/repos/${user}/${repo}/contents
 if(!names.length){const r2=await fetch(`https://data.jsdelivr.com/v1/packages/gh/${user}/${repo}@main?structure=flat`);const j2=await r2.json();names=j2.files.map(f=>f.name.replace(/^\//,''))}
 const files=names.filter(n=>/\.(jpe?g|png|webp)$/i.test(n));
 const logoName='FB_IMG_1797392487517.jpg';
-const past=files.filter(n=>/^FB_IMG/i.test(n)&&n!==logoName);
-const grounds=files.filter(n=>/^IMG[_-]?2026/i.test(n));
+const past=files.filter(n=>!/^p\d\d\./i.test(n)&&!/^(IMG[_-]?2026|ground_)/i.test(n)&&n!==logoName);
+const grounds=files.filter(n=>/^(IMG[_-]?2026|ground_)/i.test(n));
 fillTrack('pastTrack',past);
 fillTrack('groundTrack',grounds);
 }catch(e){console.log(e)}
