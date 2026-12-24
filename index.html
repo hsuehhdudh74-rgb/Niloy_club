@@ -221,6 +221,16 @@ galleries[id]=pics;
 const html=pics.map(p=>`<img src='${encodeURI(p)}' alt='' style='cursor:pointer' onclick='openGallery(&quot;${id}&quot;)'>`).join('');
 document.getElementById(id).innerHTML=html+html;
 }
+async function orderByDate(user,repo,files){
+const cl=await (await fetch(`https://api.github.com/repos/${user}/${repo}/commits?per_page=20`)).json();
+const order={};let r=0;
+for(const c of cl){
+const d=await (await fetch(c.url)).json();
+(d.files||[]).forEach(f=>{if(order[f.filename]===undefined)order[f.filename]=r});
+r++;
+}
+return files.slice().sort((a,b)=>(order[a]===undefined?99:order[a])-(order[b]===undefined?99:order[b]));
+}
 async function loadPhotos(){
 try{
 const user=location.hostname.split('.')[0];
@@ -232,8 +242,8 @@ const files=names.filter(n=>/\.(jpe?g|png|webp)$/i.test(n));
 const logoName='FB_IMG_1797392487517.jpg';
 const past=files.filter(n=>!/^p\d\d\./i.test(n)&&!/^(IMG[_-]?2026|ground_)/i.test(n)&&n!==logoName);
 const grounds=files.filter(n=>/^(IMG[_-]?2026|ground_)/i.test(n));
-fillTrack('pastTrack',past);
-fillTrack('groundTrack',grounds);
+fillTrack('pastTrack',await orderByDate(user,repo,past).catch(()=>past));
+fillTrack('groundTrack',await orderByDate(user,repo,grounds).catch(()=>grounds));
 }catch(e){console.log(e)}
 }
 document.getElementById('logo').src='FB_IMG_1797392487517.jpg';
