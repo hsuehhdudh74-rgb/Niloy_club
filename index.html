@@ -1,16 +1,23 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang='bn'>
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
 <title>Niloy Memorial Sporting Club</title>
 <style>
 body{margin:0;font-family:Arial,sans-serif;background:#eef2fa;color:#1a1a2e}
-header{background:#0a2a6b;color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:bold}
-.brand img{height:64px}
-nav a{color:#fff;margin:0 8px;text-decoration:none}
+header{background:#0a2a6b;color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:bold;font-size:18px;margin-left:auto}
+.brand img{height:52px}
+nav{width:100%;display:flex;gap:16px;flex-wrap:wrap;padding-top:4px}
+nav a{color:#fff;text-decoration:none;cursor:pointer}
+button,input{font:inherit}
 button{cursor:pointer;padding:6px 12px;border:0;border-radius:6px}
+#q{padding:6px 10px;border:0;border-radius:6px;width:130px}
+.sw{position:relative}
+#res{position:absolute;top:38px;left:0;background:#fff;color:#111;border-radius:8px;box-shadow:0 4px 14px #0004;min-width:220px;z-index:10;display:none}
+#res div{padding:8px 12px;cursor:pointer;border-bottom:1px solid #eee}
 .hero{background:#0a2a6b;color:#fff;text-align:center;padding:10px 0 22px}
 .hero h1{margin:6px 12px 14px}
 .marquee{overflow:hidden;width:100%}
@@ -21,126 +28,200 @@ button{cursor:pointer;padding:6px 12px;border:0;border-radius:6px}
 @keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 section{padding:28px 20px;max-width:1000px;margin:auto}
 h2{color:#0a2a6b}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
-.card{background:#fff;border-radius:10px;padding:12px;box-shadow:0 1px 4px #0002;text-align:center}
-.card img{width:90px;height:90px;border-radius:50%;object-fit:cover;object-position:center 20%}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px}
+.card{background:#fff;border-radius:10px;padding:12px;box-shadow:0 1px 4px #0002;text-align:center;cursor:pointer}
+.card img,.prof img{width:90px;height:90px;border-radius:50%;object-fit:cover;object-position:center 20%}
+.card p{margin:4px 0;font-size:13px}
+.prof{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 6px #0002;text-align:center;max-width:460px;margin:auto}
+.prof img{width:150px;height:150px}
+.prof p{margin:6px 0}
+.prof ul{text-align:left}
 .tabs button{margin:0 6px 12px 0;background:#d5dff5}
 .tabs button.on{background:#0a2a6b;color:#fff}
+.lock{background:#eef2fa;border-radius:8px;padding:8px}
+#adminBox{display:none;background:#fff3cd;border-radius:10px;padding:12px;margin:14px 20px}
 li{margin:6px 0}
 footer{background:#0a2a6b;color:#fff;text-align:center;padding:16px}
 </style>
 </head>
 <body>
 <header>
-<div class="brand"><img id="logo" alt=""><span data-bn="নিলয় মেমোরিয়াল স্পোর্টিং ক্লাব" data-en="Niloy Memorial Sporting Club"></span></div>
+<div class='hl'>
+<button onclick='toggleLang()'>বাংলা / English</button>
+<div class='sw'><input id='q' oninput='doSearch()' autocomplete='off'><div id='res'></div></div>
+<button id='adminBtn' onclick='adminToggle()'></button>
+</div>
+<div class='brand'><img id='logo' alt=''><span data-bn='নিলয় মেমোরিয়াল স্পোর্টিং ক্লাব' data-en='Niloy Memorial Sporting Club'></span></div>
 <nav>
-<a href="#grounds" data-bn="মাঠ" data-en="Grounds"></a>
-<a href="#players" data-bn="খেলোয়াড়" data-en="Players"></a>
-<a href="#matches" data-bn="ম্যাচ" data-en="Matches"></a>
-<a href="#about" data-bn="ইতিহাস" data-en="History"></a>
-<button onclick="toggleLang()">বাংলা / English</button>
+<a onclick='goHome()' data-bn='হোম' data-en='Home'></a>
+<a onclick='goPlayers()' data-bn='খেলোয়াড়' data-en='Players'></a>
+<a onclick='goSec("matches")' data-bn='ম্যাচ' data-en='Matches'></a>
+<a onclick='goSec("about")' data-bn='ইতিহাস' data-en='History'></a>
 </nav>
 </header>
 
-<div class="hero">
-<h1 data-bn="নিলয় মেমোরিয়াল স্পোর্টিং ক্লাব" data-en="Niloy Memorial Sporting Club"></h1>
-<div class="marquee"><div class="track" id="pastTrack"></div></div>
+<div class='view' id='v-home'>
+<div class='hero'>
+<h1 data-bn='নিলয় মেমোরিয়াল স্পোর্টিং ক্লাব' data-en='Niloy Memorial Sporting Club'></h1>
+<div class='marquee'><div class='track' id='pastTrack'></div></div>
 </div>
 
-<section id="grounds" class="grounds">
-<h2 data-bn="আমাদের মাঠ" data-en="Our Grounds"></h2>
-<div class="marquee"><div class="track" id="groundTrack"></div></div>
+<div id='adminBox'><b data-bn='অ্যাডমিন মোড চালু' data-en='Admin mode is on'></b><br><span data-bn='খেলোয়াড়ের প্রোফাইলে এখন ব্লাড গ্রুপ ও যোগাযোগ দেখা যাবে। আরও সুবিধা পরে যোগ হবে।' data-en='Player profiles now show blood group and contact. More tools will be added later.'></span></div>
+
+<section id='grounds' class='grounds'>
+<h2 data-bn='আমাদের মাঠ' data-en='Our Grounds'></h2>
+<div class='marquee'><div class='track' id='groundTrack'></div></div>
 </section>
 
-<section id="players">
-<h2 data-bn="খেলোয়াড়" data-en="Players"></h2>
-<div class="tabs">
-<button class="on" onclick="showPlayers('current',this)" data-bn="বর্তমান" data-en="Current"></button>
-<button onclick="showPlayers('ex',this)" data-bn="সাবেক" data-en="Ex"></button>
-<button onclick="showPlayers('future',this)" data-bn="ভবিষ্যৎ" data-en="Future"></button>
+<section id='matches'>
+<h2 data-bn='ম্যাচ' data-en='Matches'></h2>
+<h3 data-bn='আসছে' data-en='Upcoming'></h3><ul id='upcoming'></ul>
+<h3 data-bn='চলমান' data-en='Ongoing'></h3><ul id='ongoing'></ul>
+<h3 data-bn='আগের ম্যাচ' data-en='Past'></h3><ul id='past'></ul>
+</section>
+
+<section id='about'>
+<h2 data-bn='ইতিহাস' data-en='History'></h2>
+<p data-bn='দক্ষিণ নেয়াজপুর স্পোর্টিং ক্লাবের যাত্রা শুরু হয় ২০১৬ সালে। এর ১০ বছর পর, ২০২৬ সালের ১১ ফেব্রুয়ারি ক্লাবের একজন সক্রিয় সদস্য জনাব বোরহান উদ্দিন নিলয় হঠাৎ মৃত্যুবরণ করেন। তাঁর স্মৃতিতে আমাদের ক্লাবের নাম রাখা হয় নিলয় স্মৃতি স্পোর্টিং ক্লাব। ঠিকানা: দক্ষিণ নেয়াজপুর, দাগনভূঞা, ফেনী।' data-en='South Neazpur Sporting Club began its journey in 2016. Ten years later, on 11 February 2026, Borhan Uddin Niloy, an active member of the club, passed away suddenly. In his memory, our club was renamed Niloy Smriti (Memorial) Sporting Club. Address: South Neazpur, Daganbhuiyan, Feni.'></p>
+<p><a href='https://www.facebook.com/share/19zZFWPYZk/'>Facebook</a> | <a href='https://instagram.com/'>Instagram</a> <!-- CHANGE: Instagram link --></p>
+</section>
 </div>
-<div class="cards" id="playerList"></div>
-</section>
 
-<section id="matches">
-<h2 data-bn="ম্যাচ" data-en="Matches"></h2>
-<h3 data-bn="আসছে" data-en="Upcoming"></h3><ul id="upcoming"></ul>
-<h3 data-bn="চলমান" data-en="Ongoing"></h3><ul id="ongoing"></ul>
-<h3 data-bn="আগের ম্যাচ" data-en="Past"></h3><ul id="past"></ul>
+<div class='view' id='v-players' style='display:none'>
+<section>
+<h2 data-bn='খেলোয়াড়' data-en='Players'></h2>
+<div class='tabs'>
+<button data-tab='current' onclick='showPlayers(`current`)' data-bn='বর্তমান' data-en='Current'></button>
+<button data-tab='ex' onclick='showPlayers(`ex`)' data-bn='সাবেক' data-en='Ex'></button>
+<button data-tab='future' onclick='showPlayers(`future`)' data-bn='ভবিষ্যৎ' data-en='Future'></button>
+</div>
+<div class='cards' id='playerList'></div>
 </section>
+</div>
 
-<section id="about">
-<h2 data-bn="ইতিহাস" data-en="History"></h2>
-<p data-bn="দক্ষিণ নেয়াজপুর স্পোর্টিং ক্লাবের যাত্রা শুরু হয় ২০১৬ সালে। এর ১০ বছর পর, ২০২৬ সালের ১১ ফেব্রুয়ারি ক্লাবের একজন সক্রিয় সদস্য জনাব বোরহান উদ্দিন নিলয় হঠাৎ মৃত্যুবরণ করেন। তাঁর স্মৃতিতে আমাদের ক্লাবের নাম রাখা হয় নিলয় স্মৃতি স্পোর্টিং ক্লাব। ঠিকানা: দক্ষিণ নেয়াজপুর, দাগনভূঞা, ফেনী।" data-en="South Neazpur Sporting Club began its journey in 2016. Ten years later, on 11 February 2026, Borhan Uddin Niloy, an active member of the club, passed away suddenly. In his memory, our club was renamed Niloy Smriti (Memorial) Sporting Club. Address: South Neazpur, Daganbhuiyan, Feni."></p>
-<p><a href="https://www.facebook.com/share/19zZFWPYZk/">Facebook</a> | <a href="https://instagram.com/">Instagram</a> <!-- CHANGE links --></p>
+<div class='view' id='v-player' style='display:none'>
+<section>
+<button onclick='goPlayers()' data-bn='← খেলোয়াড়ের তালিকা' data-en='← Back to players'></button>
+<br><br>
+<div id='profile'></div>
 </section>
+</div>
 
 <footer>© Niloy Memorial Sporting Club</footer>
 
 <script>
-let lang='bn';
-function applyLang(){document.querySelectorAll('[data-bn]').forEach(e=>e.textContent=e.dataset[lang]);document.documentElement.lang=lang}
+let lang='bn',admin=false,curTab='current',curPlayer=null;
+const L=(b,e)=>lang==='bn'?b:e;
+// CHANGE: put your own admin password here. This is a simple lock, not strong security.
+const ADMIN_PASSWORD='admin123';
+
+// Players. blood and contact stay empty for now and show only in admin mode.
+// matches example: {date:'16 Dec 2026',match:'NMSC Senior vs NMSC Junior',score:'1 goal'}
+const players=[
+{name:'Mahmud',cric:'Left-handed batsman',pos:'CM',no:'3'},
+{name:'Shakil',cric:'All-rounder',pos:'AMF',no:'1'},
+{name:'Sarim',cric:'',pos:'',no:'00'},
+{name:'Belal',cric:'Right-handed batsman',pos:'LW',no:'27'},
+{name:'Fahim',cric:'Right-handed batsman',pos:'CB',no:''},
+{name:'Jabed',cric:'Right-handed batsman',pos:'RW',no:'45'},
+{name:'Shifat',cric:'Right-handed batsman',pos:'CM',no:'17'},
+{name:'Noman',cric:'Right-handed batsman',pos:'CB',no:'21'},
+{name:'Rahim',cric:'Right-handed batsman',pos:'LFB',no:''},
+{name:'Roki',cric:'Right-handed batsman',pos:'RFB',no:'61'},
+{name:'Fahim',cric:'All-rounder',pos:'GK',no:'32'},
+{name:'Saikat',cric:'Right-handed batsman',pos:'RFB',no:'134'},
+{name:'Biful',cric:'Right-handed batsman',pos:'CM',no:'11'},
+{name:'Miraz',cric:'Right-handed batsman',pos:'LFB',no:'7'},
+{name:'Noman',cric:'All-rounder',pos:'RW',no:'15'},
+{name:'Mohon',cric:'Right-handed batsman',pos:'CB',no:'9'}
+];
+players.forEach((p,i)=>{p.group='current';p.fb='';p.ig='';p.blood='';p.contact='';p.matches=p.matches||[];p.photo='p'+String(i+1).padStart(2,'0')+'.jpg'});
+
+const matches={
+upcoming:[],
+ongoing:[],
+past:[{bn:'NMSC সিনিয়র ৩ - NMSC জুনিয়র ৩ · ১৬ ডিসেম্বর ২০২৬',en:'NMSC Senior 3 - NMSC Junior 3 · 16 December 2026'}]
+};
+function renderMatches(){
+for(const k in matches){document.getElementById(k).innerHTML=matches[k].map(m=>`<li>${m[lang]||m}</li>`).join('')||'<li>-</li>'}
+}
+
+function applyLang(){
+document.querySelectorAll('[data-bn]').forEach(e=>e.textContent=e.dataset[lang]);
+document.documentElement.lang=lang;
+document.getElementById('q').placeholder=L('খেলোয়াড় খুঁজুন','Search player');
+document.getElementById('adminBtn').textContent=admin?L('লগআউট','Logout'):L('অ্যাডমিন','Admin');
+document.getElementById('adminBox').style.display=admin?'block':'none';
+renderMatches();showPlayers(curTab);
+if(curPlayer!==null)renderProfile(curPlayer);
+}
 function toggleLang(){lang=lang==='bn'?'en':'bn';applyLang()}
 
+function go(v,i){
+['home','players','player'].forEach(x=>document.getElementById('v-'+x).style.display=x===v?'block':'none');
+if(v==='player'){curPlayer=i;renderProfile(i)}
+window.scrollTo(0,0);
+}
+function goHome(){go('home')}
+function goPlayers(){go('players')}
+function goSec(id){go('home');setTimeout(()=>document.getElementById(id).scrollIntoView(),50)}
+function openPlayer(i){document.getElementById('q').value='';document.getElementById('res').style.display='none';go('player',i)}
+
+function showPlayers(g){
+curTab=g;
+document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===g));
+document.getElementById('playerList').innerHTML=players.map((p,i)=>({p,i})).filter(x=>x.p.group===g).map(x=>
+`<div class='card' onclick='openPlayer(${x.i})'><img src='${x.p.photo}' alt='' onerror='this.remove()'><h4>${x.p.name}</h4></div>`).join('')||'<p>-</p>';
+}
+
+function doSearch(){
+const t=document.getElementById('q').value.trim().toLowerCase();
+const box=document.getElementById('res');
+if(!t){box.style.display='none';return}
+const found=players.map((p,i)=>({p,i})).filter(x=>x.p.name.toLowerCase().includes(t)).slice(0,8);
+box.innerHTML=found.map(x=>`<div onclick='openPlayer(${x.i})'>${x.p.name} <small>${x.p.pos||''} ${x.p.no?'#'+x.p.no:''}</small></div>`).join('')||`<div>${L('কাউকে পাওয়া যায়নি','No player found')}</div>`;
+box.style.display='block';
+}
+
+function renderProfile(i){
+const p=players[i];
+const social=(p.fb?`<a href='${p.fb}'>Facebook</a> `:'')+(p.ig?`<a href='${p.ig}'>Instagram</a>`:'');
+const ms=p.matches.length?'<ul>'+p.matches.map(m=>`<li>${m.date} · ${m.match} · ${m.score}</li>`).join('')+'</ul>':`<p>${L('এখনো কোনো ম্যাচের তথ্য নেই।','No match records yet.')}</p>`;
+const priv=admin?`<p>🩸 ${L('ব্লাড গ্রুপ','Blood group')}: ${p.blood||'-'}</p><p>📞 ${L('যোগাযোগ','Contact')}: ${p.contact||'-'}</p>`:`<p class='lock'>🔒 ${L('ব্লাড গ্রুপ ও যোগাযোগ শুধু অ্যাডমিন দেখতে পারবেন।','Blood group and contact are visible to admin only.')}</p>`;
+document.getElementById('profile').innerHTML=`<div class='prof'><img src='${p.photo}' alt='' onerror='this.remove()'><h2>${p.name}</h2>${p.cric?`<p>🏏 ${p.cric}</p>`:''}${(p.pos||p.no)?`<p>⚽ ${p.pos}${p.no?' · #'+p.no:''}</p>`:''}<p>${social}</p><h3>${L('ম্যাচের তথ্য','Matches and scores')}</h3>${ms}${priv}</div>`;
+}
+
+function adminToggle(){
+if(admin){admin=false;applyLang();return}
+const pw=prompt(L('অ্যাডমিন পাসওয়ার্ড দিন','Enter admin password'));
+if(pw===null)return;
+if(pw===ADMIN_PASSWORD){admin=true;applyLang()}else{alert(L('ভুল পাসওয়ার্ড','Wrong password'))}
+}
+
 // Finds the photos by itself from this GitHub repository.
-// FB_IMG... files = past photos, IMG_2026... files = grounds, any other picture = logo.
+// FB_IMG... files = past photos, IMG_2026... files = grounds.
 function fillTrack(id,pics){
-const html=pics.map(p=>`<img src="${encodeURI(p)}" alt="">`).join('');
+const html=pics.map(p=>`<img src='${encodeURI(p)}' alt=''>`).join('');
 document.getElementById(id).innerHTML=html+html;
 }
 async function loadPhotos(){
 try{
 const user=location.hostname.split('.')[0];
 const repo=location.pathname.split('/')[1];
-let names=[];try{const res=await fetch(`https://api.github.com/repos/${user}/${repo}/contents/`);const j=await res.json();names=j.map(f=>f.name)}catch(e){}
+let names=[];
+try{const res=await fetch(`https://api.github.com/repos/${user}/${repo}/contents/`);const j=await res.json();names=j.map(f=>f.name)}catch(e){}
 if(!names.length){const r2=await fetch(`https://data.jsdelivr.com/v1/packages/gh/${user}/${repo}@main?structure=flat`);const j2=await r2.json();names=j2.files.map(f=>f.name.replace(/^\//,''))}
 const files=names.filter(n=>/\.(jpe?g|png|webp)$/i.test(n));
-const logoName='FB_IMG_1797392487517.jpg';const past=files.filter(n=>/^FB_IMG/i.test(n)&&n!==logoName);
+const logoName='FB_IMG_1797392487517.jpg';
+const past=files.filter(n=>/^FB_IMG/i.test(n)&&n!==logoName);
 const grounds=files.filter(n=>/^IMG[_-]?2026/i.test(n));
-const others=files.filter(n=>!past.includes(n)&&!grounds.includes(n));
 fillTrack('pastTrack',past);
 fillTrack('groundTrack',grounds);
-document.getElementById('logo').src=encodeURI(logoName);
 }catch(e){console.log(e)}
 }
-document.getElementById('logo').src='FB_IMG_1797392487517.jpg';loadPhotos();
-
-// CHANGE: add your real players. Only public info goes here.
-const players=[
-{name:'Mahmud',cric:'Left-handed batsman',pos:'CM',no:'3',group:'current',photo:'',fb:'',ig:''},
-{name:'Shakil',cric:'All-rounder',pos:'AMF',no:'1',group:'current',photo:'',fb:'',ig:''},
-{name:'Sarim',cric:'',pos:'',no:'00',group:'current',photo:'',fb:'',ig:''},
-{name:'Belal',cric:'Right-handed batsman',pos:'LW',no:'27',group:'current',photo:'',fb:'',ig:''},
-{name:'Fahim',cric:'Right-handed batsman',pos:'CB',no:'',group:'current',photo:'',fb:'',ig:''},
-{name:'Jabed',cric:'Right-handed batsman',pos:'RW',no:'45',group:'current',photo:'',fb:'',ig:''},
-{name:'Shifat',cric:'Right-handed batsman',pos:'CM',no:'17',group:'current',photo:'',fb:'',ig:''},
-{name:'Noman',cric:'Right-handed batsman',pos:'CB',no:'21',group:'current',photo:'',fb:'',ig:''},
-{name:'Rahim',cric:'Right-handed batsman',pos:'LFB',no:'',group:'current',photo:'',fb:'',ig:''},
-{name:'Roki',cric:'Right-handed batsman',pos:'RFB',no:'61',group:'current',photo:'',fb:'',ig:''},
-{name:'Fahim',cric:'All-rounder',pos:'GK',no:'32',group:'current',photo:'',fb:'',ig:''},
-{name:'Saikat',cric:'Right-handed batsman',pos:'RFB',no:'134',group:'current',photo:'',fb:'',ig:''},
-{name:'Biful',cric:'Right-handed batsman',pos:'CM',no:'11',group:'current',photo:'',fb:'',ig:''},
-{name:'Miraz',cric:'Right-handed batsman',pos:'LFB',no:'7',group:'current',photo:'',fb:'',ig:''},
-{name:'Noman',cric:'All-rounder',pos:'RW',no:'15',group:'current',photo:'',fb:'',ig:''},
-{name:'Mohon',cric:'Right-handed batsman',pos:'CB',no:'9',group:'current',photo:'',fb:'',ig:''},
-
-
-];
-players.forEach((p,i)=>{p.photo='p'+String(i+1).padStart(2,'0')+'.jpg'});
-function showPlayers(g,btn){
-if(btn){document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('on'));btn.classList.add('on')}
-document.getElementById('playerList').innerHTML=players.filter(p=>p.group===g).map(p=>
-`<div class="card">${p.photo?`<img src="${p.photo}" alt="" onerror="this.style.display='none'">`:''}<h4>${p.name}</h4>${p.cric?`<p>🏏 ${p.cric}</p>`:''}${(p.pos||p.no)?`<p>⚽ ${p.pos}${p.no?' · #'+p.no:''}</p>`:''}${p.fb?`<a href="${p.fb}">Facebook</a> `:''}${p.ig?`<a href="${p.ig}">Instagram</a>`:''}</div>`).join('')}
-
-// CHANGE: your real matches.
-const matches={
-upcoming:[],
-ongoing:[],
-past:['NMSC SINIOR 3-3 NMSC JUNIOR - 16 Dec 2026']
-};
-for(const k in matches){document.getElementById(k).innerHTML=matches[k].map(m=>`<li>${m}</li>`).join('')||'<li>-</li>'}
-
-applyLang();showPlayers('current');
+document.getElementById('logo').src='FB_IMG_1797392487517.jpg';
+loadPhotos();
+applyLang();
 </script>
 </body>
 </html>
